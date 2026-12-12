@@ -289,7 +289,7 @@ On 4 consecutive files (452,984,173 rows, 12 cores) it took 14 s, about 32M rows
 
 ## The operations table
 
-Every command except a dry run appends one row to `fie_importer_operations` in the target database, creating the table if it does not exist, whether the run succeeds or fails. It answers which command made a table, with which flags, when, and with which version.
+Off by default since v2.7.0. With `--log-operation`, `upload-fies`, `upload-pds`, `upload-agents` and `compute-fdhs` append one row to `fie_importer_operations` in the target database, except in a dry run, creating the table if it does not exist, whether the run succeeds or fails. It answers which command made a table, with which flags, when, and with which version.
 
 ```sql
 CREATE TABLE IF NOT EXISTS fie_importer_operations (

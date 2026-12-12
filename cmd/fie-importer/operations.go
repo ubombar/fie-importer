@@ -14,13 +14,13 @@ import (
 	"fie-importer/internal/clickhouse"
 )
 
-// logged runs a command and records it in the operations table, whether it
-// succeeds or fails. Dry runs are not recorded. Failing to record is a
-// warning: the command's own result stands.
+// logged runs a command and, with --log-operation, records it in the
+// operations table, whether it succeeds or fails. Dry runs are not recorded.
+// Failing to record is a warning: the command's own result stands.
 func logged(cmd *cobra.Command, c *clickhouse.Config, table string, dryRun bool, run func() error) error {
 	started := time.Now()
 	err := run()
-	if dryRun {
+	if dryRun || !c.LogOperations {
 		return err
 	}
 	op := newOperation(cmd.Name(), table, os.Args, started, err)

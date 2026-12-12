@@ -20,6 +20,7 @@ func addClickHouseFlags(f *pflag.FlagSet, c *clickhouse.Config) {
 	f.StringVar(&c.Address, "clickhouse-address", envOr("CLICKHOUSE_ADDRESS", "localhost:9000"), "ClickHouse native address (default from CLICKHOUSE_ADDRESS)")
 	f.StringVar(&c.Database, "clickhouse-database", envOr("CLICKHOUSE_DATABASE", "pam_campaign"), "ClickHouse database (default from CLICKHOUSE_DATABASE)")
 	f.BoolVar(&c.Secure, "clickhouse-secure", false, "connect to ClickHouse with TLS")
+	f.BoolVar(&c.LogOperations, "log-operation", false, "record this run in the "+clickhouse.OperationsTable+" table of the database")
 }
 
 func envOr(key, fallback string) string {

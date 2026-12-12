@@ -91,6 +91,8 @@ type Config struct {
 	Username string
 	Password string
 	Secure   bool
+	// LogOperations records the command in OperationsTable.
+	LogOperations bool
 	// ReadTimeout is how long to wait for a reply from the server; zero
 	// keeps the driver's default of 5 minutes.
 	ReadTimeout time.Duration
