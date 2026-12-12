@@ -34,6 +34,8 @@ type Agent struct {
 	InternalIPv4       *net.IP
 	InternalIPv4Prefix *string
 	ExternalIPv4       *net.IP
+	// NetworkTier is the tier of the external IPv4 address: STANDARD or PREMIUM.
+	NetworkTier        *string
 	InternalIPv6       *net.IP
 	ExternalIPv6       *net.IP
 	ExternalIPv6Prefix *string
@@ -97,7 +99,8 @@ type instance struct {
 		NetworkIP     string `json:"networkIP"`
 		IPv6Address   string `json:"ipv6Address"`
 		AccessConfigs []struct {
-			NatIP string `json:"natIP"`
+			NatIP       string `json:"natIP"`
+			NetworkTier string `json:"networkTier"`
 		} `json:"accessConfigs"`
 		IPv6AccessConfigs []struct {
 			ExternalIPv6             string `json:"externalIpv6"`
@@ -193,6 +196,7 @@ func toAgent(in *instance, subnets map[string]*subnet, now time.Time) (Agent, er
 	a.InternalIPv6 = ip(nic.IPv6Address)
 	if len(nic.AccessConfigs) > 0 {
 		a.ExternalIPv4 = ip(nic.AccessConfigs[0].NatIP)
+		a.NetworkTier = nonEmpty(nic.AccessConfigs[0].NetworkTier)
 	}
 	if len(nic.IPv6AccessConfigs) > 0 {
 		c := nic.IPv6AccessConfigs[0]

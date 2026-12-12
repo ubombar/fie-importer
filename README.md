@@ -142,8 +142,8 @@ Takes a snapshot of the agent VMs and uploads it, one row per VM. The VMs are li
 | `--clickhouse-*` | | as for `upload-fies`; credentials from `CH_USER` and `CH_PASSWORD` |
 
 - A VM whose image cannot be read (stopped, ssh failure, timeout, no `retina-agent` container) is still uploaded, with the reason in `version_error`. The unit's state and restart count are read even when the container is missing, which happens between two restarts of a crash-looping unit.
-- The command prints one line per agent: ✔ or ✘, its external IPv4, the unit state with its restart count (`active ↻3`), Docker's status (`Up 7 minutes`) and the image, then a count per image and of agents not running. An agent is ✘ when its unit is not active or its container is not running. With all 38 research agents the lookup takes about 20 seconds.
-- With `--append`, every run adds a snapshot; `snapshot_time` tells them apart.
+- The command prints one line per agent: ✔ or ✘, its external IPv4 and network tier, the unit state with its restart count (`active ↻3`), Docker's status (`Up 7 minutes`) and the image, then a count per image and of agents not running. An agent is ✘ when its unit is not active or its container is not running. With all 38 research agents the lookup takes about 20 seconds.
+- With `--append`, every run adds a snapshot; `snapshot_time` tells them apart. Tables made before v2.6.0 have no `network_tier` column and cannot be appended to until it is added: `ALTER TABLE <table> ADD COLUMN network_tier Nullable(String) AFTER external_ipv4`.
 
 ### The agent table
 
@@ -162,6 +162,7 @@ CREATE TABLE <table> (
     internal_ipv4        Nullable(IPv4),
     internal_ipv4_prefix Nullable(String),
     external_ipv4        Nullable(IPv4),
+    network_tier         Nullable(String),
     internal_ipv6        Nullable(IPv6),
     external_ipv6        Nullable(IPv6),
     external_ipv6_prefix Nullable(String),
@@ -186,6 +187,7 @@ ORDER BY (agent_id, snapshot_time)
 | `vm_created_time`, `vm_last_start_time` | when the VM was created and last started |
 | `internal_ipv4`, `internal_ipv4_prefix` | the VM's internal address and its subnet range, e.g. `10.4.0.0/24` |
 | `external_ipv4` | the VM's external address |
+| `network_tier` | the network tier of `external_ipv4`: `STANDARD` or `PREMIUM`; NULL without an external address |
 | `internal_ipv6` | NULL with the current subnets, which only have external IPv6 |
 | `external_ipv6`, `external_ipv6_prefix` | the VM's external IPv6 and its own range, e.g. a `/96` |
 | `subnet_ipv6_prefix` | the subnet's IPv6 range, e.g. a `/64` |

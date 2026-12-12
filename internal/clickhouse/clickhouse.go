@@ -68,6 +68,7 @@ const AgentTableDDL = `CREATE TABLE %s (
     internal_ipv4        Nullable(IPv4),
     internal_ipv4_prefix Nullable(String),
     external_ipv4        Nullable(IPv4),
+    network_tier         Nullable(String),
     internal_ipv6        Nullable(IPv6),
     external_ipv6        Nullable(IPv6),
     external_ipv6_prefix Nullable(String),
@@ -205,7 +206,7 @@ func (c *Client) InsertPDs(ctx context.Context, table string, rows []pds.Row) er
 func (c *Client) InsertAgents(ctx context.Context, table string, rows []agents.Agent) error {
 	return insert(ctx, c, table, rows, func(a *agents.Agent) []any {
 		return []any{a.SnapshotTime, a.AgentID, a.Region, a.Zone, a.Network, a.Subnetwork, a.MachineType, a.VMStatus,
-			a.VMCreatedTime, a.VMLastStartTime, ipv4(a.InternalIPv4), a.InternalIPv4Prefix, ipv4(a.ExternalIPv4),
+			a.VMCreatedTime, a.VMLastStartTime, ipv4(a.InternalIPv4), a.InternalIPv4Prefix, ipv4(a.ExternalIPv4), a.NetworkTier,
 			a.InternalIPv6, a.ExternalIPv6, a.ExternalIPv6Prefix, a.SubnetIPv6Prefix,
 			a.AgentImage, a.AgentImageDigest, a.AgentContainerState, a.AgentContainerStatus, a.AgentContainerStartedTime,
 			a.AgentServiceState, a.AgentServiceRestarts, a.VersionError}

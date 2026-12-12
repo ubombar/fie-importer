@@ -14,7 +14,7 @@ const instancesJSON = `[
   "status": "RUNNING", "creationTimestamp": "2026-09-28T07:17:32.861-07:00", "lastStartTimestamp": "2026-10-03T03:32:11.719-07:00",
   "networkInterfaces": [{"network": "https://www.googleapis.com/compute/v1/projects/p/global/networks/retina",
    "subnetwork": "https://www.googleapis.com/compute/v1/projects/p/regions/us-east1/subnetworks/retina-us-east1",
-   "networkIP": "10.4.0.13", "accessConfigs": [{"natIP": "203.0.113.45"}],
+   "networkIP": "10.4.0.13", "accessConfigs": [{"natIP": "203.0.113.45", "networkTier": "STANDARD"}],
    "ipv6AccessConfigs": [{"externalIpv6": "2001:db8:4020:6760:0:a:0:0", "externalIpv6PrefixLength": 96}]}]},
  {"name": "retina-server-research", "zone": "zones/us-west4-b", "machineType": "e2-standard-2", "status": "RUNNING",
   "creationTimestamp": "2026-08-13T00:00:00Z", "networkInterfaces": []},
@@ -61,6 +61,7 @@ func TestList(t *testing.T) {
 		"internal IPv4": {str(a.InternalIPv4), "10.4.0.13"},
 		"v4 prefix":     {*a.InternalIPv4Prefix, "10.4.0.0/24"},
 		"external IPv4": {str(a.ExternalIPv4), "203.0.113.45"},
+		"network tier":  {*a.NetworkTier, "STANDARD"},
 		"external IPv6": {str(a.ExternalIPv6), "2001:db8:4020:6760:0:a::"},
 		"v6 prefix":     {*a.ExternalIPv6Prefix, "2001:db8:4020:6760:0:a::/96"},
 		"subnet prefix": {*a.SubnetIPv6Prefix, "2001:db8:4020:6760::/64"},
@@ -75,8 +76,8 @@ func TestList(t *testing.T) {
 	if a.InternalIPv6 != nil {
 		t.Errorf("internal IPv6 = %v, want NULL", a.InternalIPv6)
 	}
-	if b := list[0]; b.ExternalIPv4 != nil || b.InternalIPv4Prefix != nil || b.VMLastStartTime != nil {
-		t.Errorf("stopped agent = %+v: want NULL external IPv4, prefix and start time", b)
+	if b := list[0]; b.ExternalIPv4 != nil || b.NetworkTier != nil || b.InternalIPv4Prefix != nil || b.VMLastStartTime != nil {
+		t.Errorf("stopped agent = %+v: want NULL external IPv4, tier, prefix and start time", b)
 	}
 }
 

@@ -39,8 +39,8 @@ func newUploadAgentsCommand() *cobra.Command {
 		Short: "Upload a snapshot of the agent VMs into a ClickHouse agent table",
 		Long: `Upload a snapshot of the agent VMs into a ClickHouse agent table.
 
-The VMs are listed with gcloud: their zone, network, addresses and prefixes,
-and, over gcloud compute ssh, the image of their retina-agent container. A VM
+The VMs are listed with gcloud: their zone, network, addresses, network tier
+and prefixes, and, over gcloud compute ssh, the image of their retina-agent container. A VM
 whose image cannot be looked up is kept, with the reason in version_error.
 
 The table is created and must not exist, unless --append adds this snapshot
@@ -206,7 +206,7 @@ func printAgents(disp *progress.Display, list []agents.Agent) {
 		if detail == "" {
 			detail = fmt.Sprintf("%-11s %-26s %s", service(a), deref(a.AgentContainerStatus, "no container"), deref(a.AgentImage, ""))
 		}
-		fmt.Fprintf(os.Stderr, "%s%-40s %-15s %s\n", mark, a.AgentID, str(a.ExternalIPv4), disp.Dim(detail))
+		fmt.Fprintf(os.Stderr, "%s%-40s %-15s %-8s %s\n", mark, a.AgentID, str(a.ExternalIPv4), deref(a.NetworkTier, "—"), disp.Dim(detail))
 	}
 	parts := make([]string, 0, len(images)+2)
 	for image, n := range images {
